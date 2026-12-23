@@ -1,0 +1,26 @@
+﻿// Workflow: Expenses -> On Edit (Status == Approved) -> Utilization & Low Balance Alert
+if(input.Status == "Approved")
+{
+    grantRec = Grants[ID == input.Grant];
+    approvedTotal = 0.0;
+    for each exp in Expenses[Grant == grantRec.ID && Status == "Approved"]
+    {
+        approvedTotal = approvedTotal + exp.Amount;
+    }
+    grantRec.Approved_Expenses = approvedTotal;
+    grantRec.Remaining_Balance = grantRec.Amount - approvedTotal;
+    if(grantRec.Amount > 0)
+    {
+        grantRec.Utilization = ((approvedTotal / grantRec.Amount) * 100).round(2);
+    }
+    if(grantRec.Remaining_Balance < (grantRec.Amount * 0.20))
+    {
+        sendmail
+        [
+            from : zoho.adminuserid
+            to : zoho.adminuserid
+            subject : "LOW BALANCE ALERT: Grant " + grantRec.Grant_ID
+            message : "Remaining funds dropped below 20%. Current balance: " + grantRec.Remaining_Balance
+        ]
+    }
+}

@@ -1,0 +1,10 @@
+﻿// Workflow: Donors -> On Create -> Deduplicated Zoho CRM Contact Sync
+searchResp = zoho.crm.searchRecords("Contacts", "(Email:equals:" + input.Email + ")", 1, 200, Map(), "zohocrm_conn");
+if(searchResp.size() == 0)
+{
+    contactMap = Map();
+    contactMap.put("Last_Name", input.Name);
+    contactMap.put("Email", input.Email);
+    contactMap.put("Description", "CSR Donor Company: " + input.Company);
+    zoho.crm.createRecord("Contacts", contactMap, Map(), "zohocrm_conn");
+}

@@ -1,0 +1,14 @@
+﻿// Workflow: Expenses -> On Create -> Successful Form Submission
+input.Status = "Pending";
+grantRec = Grants[ID == input.Grant];
+if(grantRec.Remaining_Balance == null || grantRec.Remaining_Balance == 0)
+{
+    grantRec.Remaining_Balance = grantRec.Amount;
+}
+sendmail
+[
+    from : zoho.adminuserid
+    to : zoho.adminuserid
+    subject : "New Expense Pending Approval: " + input.Expense_ID
+    message : "An expense of " + input.Amount + " for Grant " + grantRec.Grant_ID + " requires approval."
+]

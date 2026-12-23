@@ -1,0 +1,19 @@
+﻿// Workflow: Impact Milestones -> On Create/Edit (Status == Completed) -> Notify Donors
+if(input.Status == "Completed")
+{
+    campRec = Campaigns[ID == input.Campaign];
+    for each grantRec in Grants[Campaign == input.Campaign]
+    {
+        donorRec = Donors[ID == grantRec.Donor];
+        if(donorRec.Email != null && donorRec.Email != "")
+        {
+            sendmail
+            [
+                from : zoho.adminuserid
+                to : donorRec.Email
+                subject : "Impact Milestone Completed: " + campRec.Name
+                message : "Dear " + donorRec.Name + ", Milestone " + input.Milestone_ID + " (" + campRec.Name + ") is Completed! Target: " + input.Target + ", Achieved: " + input.Achieved
+            ]
+        }
+    }
+}
